@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZYROX | Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b13;color:#f5f6ff;font-family:Arial,sans-serif}
+header{height:72px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #20283a;background:#0c1120}
+.logo{font-size:25px;font-weight:900;letter-spacing:3px;color:#a18aff}
+.nav{color:#aeb6cb;font-size:13px}
+.hero{padding:65px 6% 38px;background:linear-gradient(110deg,#151b38,#0b1020 65%)}
+.hero small{color:#a18aff;letter-spacing:3px;font-weight:bold}
+.hero h1{font-size:clamp(34px,6vw,55px);margin:15px 0}
+.hero h1 span{color:#9880ff}
+.hero p{color:#aab3c8;line-height:1.7}
+main{padding:35px 6% 70px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.toolbar h2{font-size:23px}
+input{background:#121a2c;border:1px solid #303b57;color:white;border-radius:8px;padding:13px;outline:none}
+input:focus{border-color:#9984ff}
+#search{width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:#111827;border:1px solid #27334b;border-radius:12px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:#8874ff}
+.image{height:165px;position:relative;background:#202b46;overflow:hidden}
+.image img{width:100%;height:100%;object-fit:cover;display:block;transition:.3s}
+.card:hover .image img{transform:scale(1.04)}
+.image:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#111827)}
+.content{padding:18px}
+.tag{font-size:10px;color:#a995ff;letter-spacing:2px;text-transform:uppercase}
+h3{margin:10px 0;font-size:19px}
+.desc{font-size:13px;line-height:1.6;color:#aab4ca;min-height:42px}
+.features{font-size:13px;color:#d2d7e5;line-height:1.9;padding-left:18px;min-height:88px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
+.price{font-size:21px;font-weight:bold}
+.price small{font-size:11px;color:#aab4ca;font-weight:normal}
+button{cursor:pointer;border:0;border-radius:7px;padding:12px 16px;background:#7864e9;color:white;font-weight:bold}
+button:hover{background:#927fff}
+.modal-bg{display:none;position:fixed;inset:0;background:#000c;z-index:5;align-items:center;justify-content:center;padding:18px}
+.modal{width:100%;max-width:430px;background:#141d30;border:1px solid #46527b;border-radius:13px;padding:25px}
+.modal p{color:#b4bed2;line-height:1.7;font-size:14px}
+.modal .price{margin:20px 0}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1}
+.secondary{background:#303b53}
+.notice{font-size:11px;color:#8794ad;margin-top:16px}
+footer{text-align:center;padding:28px;color:#7d89a4;border-top:1px solid #20283a;font-size:12px}
+@media(max-width:500px){
+ .toolbar{align-items:stretch;flex-direction:column}
+ #search{width:100%}
+ .hero{padding-top:45px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">ZYROX</div>
+ <div class="nav">NETWORK STORE</div>
+</header>
+
+<section class="hero">
+ <small>ZYROX NETWORK / STORE</small>
+ <h1>UPGRADE YOUR <span>GAME.</span></h1>
+ <p>Discover exclusive ranks, cosmetics and BedWars upgrades.</p>
+</section>
+
+<main>
+ <div class="toolbar">
+  <h2>Game Passes</h2>
+  <input id="search" placeholder="Search game passes..." oninput="render()">
+ </div>
+ <div class="grid" id="grid"></div>
+</main>
+
+<div class="modal-bg" id="modalBg">
+ <div class="modal">
+  <div class="tag">ZYROX GAME PASS</div>
+  <h2 id="modalName"></h2>
+  <p id="modalDesc"></p>
+  <ul id="modalFeatures"></ul>
+  <div class="price" id="modalPrice"></div>
+  <div class="modal-actions">
+   <button onclick="checkout()">Continue</button>
+   <button class="secondary" onclick="closeModal()">Close</button>
+  </div>
+  <div class="notice" id="modalNotice">
+   Checkout is not connected yet.
+  </div>
+ </div>
+</div>
+
+<footer>© 2026 ZYROX NETWORK</footer>
+
+<script>
+const passes = [
+{
+ name:"VIP Rank",price:5,tag:"POPULAR",
+ desc:"Become a VIP member of ZYROX.",
+ features:["VIP chat prefix","Exclusive name color","VIP lobby cosmetics"],
+ image:"https://forum.playhive.com/uploads/default/original/3X/7/c/7c5a4d20382ca94a419417d7c555e6b89a1e199c.jpeg"
+},
+{
+ name:"Particle Master",price:3,tag:"COSMETICS",
+ desc:"Show off your exclusive particle collection.",
+ features:["5 particle trails","Lobby particle effects","Special visual effects"],
+ image:"https://forum.playhive.com/uploads/default/original/3X/5/3/534fc284349c7709e843f2e108e1456f979b4bf4.jpeg"
+},
+{
+ name:"Legendary Cosmetics",price:7,tag:"LEGENDARY",
+ desc:"Unlock exclusive legendary cosmetics.",
+ features:["Exclusive wings","Legendary badge","Special lobby effects"],
+ image:"https://images.squarespace-cdn.com/content/v1/5fca6558980e7e6608eeb312/1647214142844-3RX7D2PKMW8LBADD5O6E/x7.png"
+},
+{
+ name:"Victory Master",price:5,tag:"COSMETICS",
+ desc:"Celebrate your victories in style.",
+ features:["5 victory effects","Custom victory messages","Exclusive animations"],
+ image:"https://forum.playhive.com/uploads/default/original/3X/5/3/534fc284349c7709e843f2e108e1456f979b4bf4.jpeg"
+},
+{
+ name:"BedWars Pro",price:10,tag:"BEDWARS",
+ desc:"Get exclusive BedWars perks.",
+ features:["Exclusive title","Special kill messages","Lobby cosmetics"],
+ image:"https://stat.ameba.jp/user_images/20230326/06/ken096as/51/6d/p/o1920101715260686039.png"
+},
+{
+ name:"Double XP",price:3,tag:"BOOST",
+ desc:"Earn experience twice as fast.",
+ features:["2x XP","Faster level progression","Network XP bonus"],
+ image:"https://hypixel.net/attachments/101-star-png.2226178/"
+},
+{
+ name:"Exclusive Pets",price:5,tag:"COSMETICS",
+ desc:"Bring exclusive companions into your lobby.",
+ features:["Exclusive pets","Pet cosmetics","Special pet effects"],
+ image:"https://forum.playhive.com/uploads/default/original/3X/5/3/534fc284349c7709e843f2e108e1456f979b4bf4.jpeg"
+},
+{
+ name:"MVP Rank",price:15,tag:"PREMIUM",
+ desc:"Become an MVP member of ZYROX.",
+ features:["MVP chat prefix","Exclusive cosmetics","MVP name color","Special lobby effects"],
+ image:"https://hypixel.net/attachments/2165915/"
+},
+{
+ name:"Private Lobby",price:10,tag:"PRIVATE",
+ desc:"Create private matches with your friends.",
+ features:["Private match access","Invite friends","Private game settings"],
+ image:"https://static.planetminecraft.com/files/image/minecraft/project/2021/009/15100055-screenshot_l.jpg"
+},
+{
+ name:"Ultimate Champion",price:20,tag:"ULTIMATE",
+ desc:"The ultimate ZYROX cosmetic bundle.",
+ features:["Champion rank","10 victory effects","Exclusive pet","Special lobby effects","Animated name tag"],
+ image:"https://forum.playhive.com/uploads/default/original/3X/7/c/7c5a4d20382ca94a419417d7c555e6b89a1e199c.jpeg"
+}
+];
+
+let selectedPass = null;
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const grid=document.getElementById("grid");
+ grid.innerHTML="";
+
+ const filtered=passes.map((p,i)=>({...p,index:i}))
+ .filter(p=>p.name.toLowerCase().includes(query) ||
+ p.desc.toLowerCase().includes(query));
+
+ if(!filtered.length){
+  grid.innerHTML="<p>No game passes found.</p>";
+  return;
+ }
+
+ filtered.forEach(p=>{
+  const card=document.createElement("article");
+  card.className="card";
+
+  const image=document.createElement("div");
+  image.className="image";
+
+  const img=document.createElement("img");
+  img.src=p.image;
+  img.alt=p.name+" Minecraft BedWars image";
+  img.loading="lazy";
+  img.onerror=()=>{img.style.display="none";};
+
+  image.appendChild(img);
+
+  const content=document.createElement("div");
+  content.className="content";
+
+  const tag=document.createElement("div");
+  tag.className="tag";
+  tag.textContent=p.tag;
+
+  const title=document.createElement("h3");
+  title.textContent=p.name;
+
+  const desc=document.createElement("p");
+  desc.className="desc";
+  desc.textContent=p.desc;
+
+  const list=document.createElement("ul");
+  list.className="features";
+  p.features.forEach(f=>{
+   const li=document.createElement("li");
+   li.textContent=f;
+   list.appendChild(li);
+  });
+
+  const bottom=document.createElement("div");
+  bottom.className="bottom";
+
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent=p.price+" ";
+  const currency=document.createElement("small");
+  currency.textContent="QAR";
+  price.appendChild(currency);
+
+  const btn=document.createElement("button");
+  btn.textContent="View details";
+  btn.onclick=()=>showPass(p.index);
+
+  bottom.append(price,btn);
+  content.append(tag,title,desc,list,bottom);
+  card.append(image,content);
+  grid.appendChild(card);
+ });
+}
+
+function showPass(index){
+ selectedPass=passes[index];
+ document.getElementById("modalName").textContent=selectedPass.name;
+ document.getElementById("modalDesc").textContent=selectedPass.desc;
+
+ const list=document.getElementById("modalFeatures");
+ list.innerHTML="";
+ selectedPass.features.forEach(f=>{
+  const li=document.createElement("li");
+  li.textContent=f;
+  list.appendChild(li);
+ });
+
+ document.getElementById("modalPrice").textContent=
+ selectedPass.price+" QAR";
+
+ document.getElementById("modalBg").style.display="flex";
+}
+
+function closeModal(){
+ document.getElementById("modalBg").style.display="none";
+}
+
+function checkout(){
+ if(!selectedPass)return;
+ document.getElementById("modalNotice").textContent=
+ "Payment is not configured yet. No money has been charged.";
+}
+
+document.getElementById("modalBg").addEventListener("click",e=>{
+ if(e.target.id==="modalBg")closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
